@@ -35,6 +35,7 @@
       color: var(--text);
       line-height: 1.5;
     }
+
     .brand-header {
       display: flex;
       align-items: center;
@@ -54,6 +55,7 @@
       font-size: 1.7rem;
       flex-shrink: 0;
     }
+
     .welcome-logo {
       width: 92px;
       height: 92px;
@@ -314,7 +316,8 @@
   </style>
 </head>
 <body>
-  <div class="container">    <!-- LAYAR 0: LOGO AWAL -->
+  <div class="container">
+    <!-- LAYAR 0: LOGO AWAL -->
     <section id="welcomeScreen" class="card">
       <div class="welcome-box">
         <div class="welcome-logo" aria-label="Logo 🤙">🤙</div>
@@ -325,10 +328,9 @@
         </div>
       </div>
     </section>
-.
-    <!-- LAYAR 1: IDENTITAS -->
-        <section id="setupScreen" class="card hidden">
 
+    <!-- LAYAR 1: IDENTITAS -->
+    <section id="setupScreen" class="card hidden">
       <h1>Latihan Soal SD</h1>
       <p class="subtitle">Kurikulum Merdeka • 30 Soal Pilihan Ganda + 10 Soal Esai</p>
 
@@ -436,9 +438,12 @@
   </div>
 
   <script>
+    const welcomeScreen = document.getElementById("welcomeScreen");
     const setupScreen = document.getElementById("setupScreen");
     const quizScreen = document.getElementById("quizScreen");
     const resultScreen = document.getElementById("resultScreen");
+
+    const goToSetupBtn = document.getElementById("goToSetupBtn");
 
     const studentNameInput = document.getElementById("studentName");
     const gradeSelect = document.getElementById("gradeSelect");
@@ -459,25 +464,22 @@
     const submitQuizBtn = document.getElementById("submitQuizBtn");
     const retrySameBtn = document.getElementById("retrySameBtn");
     const newSetupBtn = document.getElementById("newSetupBtn");
-    const welcomeScreen = document.getElementById("welcomeScreen");
-    const goToSetupBtn = document.getElementById("goToSetupBtn");
 
     let currentSession = null;
-      if (welcomeScreen) welcomeScreen.classList.add("hidden");
-.
+
     function showScreen(target) {
+      if (welcomeScreen) welcomeScreen.classList.add("hidden");
       setupScreen.classList.add("hidden");
       quizScreen.classList.add("hidden");
       resultScreen.classList.add("hidden");
       target.classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-       if (goToSetupBtn && setupScreen) {
-   goToSetupBtn.addEventListener("click", () => {
-     showScreen(setupScreen);
-   });
- }
-
+    if (goToSetupBtn && setupScreen) {
+      goToSetupBtn.addEventListener("click", () => {
+        showScreen(setupScreen);
+      });
     }
 
     function escapeHtml(text) {
@@ -550,7 +552,7 @@
       } else if (subject === "Bahasa Indonesia") {
         const easyPrompts = [
           ["Kata baku untuk menyebut aktivitas menulis catatan harian adalah...", ["Jurnal", "Jurnalisme", "Kamus", "Peta"], 0, "Penulisan baku sesuai KBBI adalah jurnal."],
-          ["Kalimat yang diakhiri tanda tanya (?) disebut kalimat...", ["Perintah", "Tanya", "Berita", "Seru"], 1, "Kalimat tanya digunakan untuk menanyakan sesuatu dan diakhiri tanda tanya (?)." ],
+          ["Kalimat yang diakhiri tanda tanya (?) disebut kalimat...", ["Perintah", "Tanya", "Berita", "Seru"], 1, "Kalimat tanya digunakan untuk menanyakan sesuatu dan diakhiri tanda tanya (?)."],
           ["Antonim (lawan kata) dari kata 'besar' adalah...", ["Tinggi", "Luas", "Kecil", "Panjang"], 2, "Lawan kata dari besar adalah kecil."],
           ["Sinonim (persamaan kata) dari kata 'rajin' adalah...", ["Malas", "Giat", "Lambat", "Lupa"], 1, "Giat memiliki makna yang sama atau dekat dengan rajin."],
           ["Huruf kapital digunakan pada awal...", ["Kata hubung saja", "Kalimat dan nama orang", "Semua kata benda", "Tanda baca"], 1, "Huruf kapital dipakai di awal kalimat serta nama orang/tempat/hari/bulan."],
@@ -647,7 +649,6 @@
           });
         }
       } else {
-        // Pendidikan Pancasila
         const easyPancasila = [
           ["Sila pertama Pancasila dilambangkan dengan...", ["Bintang", "Rantai", "Pohon beringin", "Padi dan kapas"], 0, "Sila ke-1 (Ketuhanan Yang Maha Esa) dilambangkan dengan bintang."],
           ["Sila kedua Pancasila dilambangkan dengan...", ["Bintang", "Rantai", "Kepala banteng", "Padi dan kapas"], 1, "Sila ke-2 (Kemanusiaan yang adil dan beradab) dilambangkan dengan rantai."],
@@ -763,7 +764,6 @@
       quizError.classList.add("hidden");
 
       const bank = buildSubjectBank(subject, grade, semester);
-      // 10 mudah + 10 normal + 10 sulit = 30 soal PG (tanpa label tingkat kesulitan di tampilan soal)
       const pgQuestions = [...bank.easy, ...bank.medium, ...bank.hard];
       const esaiQuestions = [...bank.esai];
 
@@ -885,17 +885,6 @@
     newSetupBtn.addEventListener("click", () => {
       showScreen(setupScreen);
     });
-    const welcomeScreen = document.getElementById("welcomeScreen");
-    const goToSetupBtn = document.getElementById("goToSetupBtn");
-
-    if (goToSetupBtn && welcomeScreen && setupScreen) {
-      goToSetupBtn.addEventListener("click", () => {
-        welcomeScreen.classList.add("hidden");
-        setupScreen.classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
-
   </script>
 </body>
 </html>
