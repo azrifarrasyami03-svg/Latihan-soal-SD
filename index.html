@@ -459,15 +459,25 @@
     const submitQuizBtn = document.getElementById("submitQuizBtn");
     const retrySameBtn = document.getElementById("retrySameBtn");
     const newSetupBtn = document.getElementById("newSetupBtn");
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const goToSetupBtn = document.getElementById("goToSetupBtn");
 
     let currentSession = null;
-
+      if (welcomeScreen) welcomeScreen.classList.add("hidden");
+.
     function showScreen(target) {
       setupScreen.classList.add("hidden");
       quizScreen.classList.add("hidden");
       resultScreen.classList.add("hidden");
       target.classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
+
+       if (goToSetupBtn && setupScreen) {
+   goToSetupBtn.addEventListener("click", () => {
+     showScreen(setupScreen);
+   });
+ }
+
     }
 
     function escapeHtml(text) {
@@ -875,6 +885,17 @@
     newSetupBtn.addEventListener("click", () => {
       showScreen(setupScreen);
     });
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const goToSetupBtn = document.getElementById("goToSetupBtn");
+
+    if (goToSetupBtn && welcomeScreen && setupScreen) {
+      goToSetupBtn.addEventListener("click", () => {
+        welcomeScreen.classList.add("hidden");
+        setupScreen.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
   </script>
 </body>
 </html>
