@@ -1,0 +1,147 @@
+    `;
+    esaiContainer.appendChild(div);
+  });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+startBtn.addEventListener("click", () => {
+  const name = studentNameInput.value.trim();
+  const grade = gradeSelect.value;
+  const semester = semesterSelect.value;
+  const subject = subjectSelect.value;
+
+  if (!name || !grade || !semester || !subject) {
+    setupError.textContent = "Harap lengkapi Nama Lengkap, Kelas, Semester, dan Mata Pelajaran terlebih dahulu.";
+    setupError.classList.remove("hidden");
+    return;
+  }
+
+  setupError.classList.add("hidden");
+  quizError.classList.add("hidden");
+
+  const bank = buildSubjectBank(subject, grade, semester);
+  // 10 mudah + 10 normal + 10 sulit = 30 soal PG (tanpa label tingkat kesulitan di tampilan soal)
+  const pgQuestions = [...bank.easy, ...bank.medium, ...bank.hard];
+  const esaiQuestions = [...bank.esai];
+
+  currentSession = {
+    name,
+    grade,
+    semester,
+    subject,
+    pgQuestions,
+    esaiQuestions
+  };
+
+  renderQuiz(currentSession);
+  showScreen(quizScreen);
+});
+
+backToSetupBtn.addEventListener("click", () => {
+  showScreen(setupScreen);
+});
+
+submitQuizBtn.addEventListener("click", () => {
+  quizForm.requestSubmit();
+});
+
+quizForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!currentSession) return;
+
+  const totalPg = currentSession.pgQuestions.length;
+  const userPgAnswers = [];
+  for (let i = 0; i < totalPg; i++) {
+    const checked = document.querySelector(`input[name="pg_${i}"]:checked`);
+    userPgAnswers.push(checked ? Number(checked.value) : null);
+  }
+
+  const userEsaiAnswers = [];
+  let esaiAnsweredCount = 0;
+  for (let i = 0; i < currentSession.esaiQuestions.length; i++) {
+    const ta = document.querySelector(`textarea[name="esai_${i}"]`);
+    const val = ta ? ta.value.trim() : "";
+    if (val.length > 0) esaiAnsweredCount++;
+    userEsaiAnswers.push(val);
+  }
+
+  let correctCount = 0;
+  const pgReviewContainer = document.getElementById("pgReviewContainer");
+  pgReviewContainer.innerHTML = "";
+
+  currentSession.pgQuestions.forEach((item, idx) => {
+    const userAns = userPgAnswers[idx];
+    const isCorrect = userAns === item.ans;
+    if (isCorrect) correctCount++;
+
+    const letters = ["A", "B", "C", "D"];
+    const userText = userAns !== null ? `${letters[userAns]}. ${item.opts[userAns]}` : "Tidak dijawab";
+    const correctText = `${letters[item.ans]}. ${item.opts[item.ans]}`;
+
+    const card = document.createElement("div");
+    card.className = "question-item";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <div class="question-text" style="margin:0;">${idx + 1}. ${escapeHtml(item.q)}</div>
+        <span class="badge ${isCorrect ? "badge-benar" : "badge-salah"}">${isCorrect ? "Benar" : "Salah"}</span>
+      </div>
+      <div class="review-box ${isCorrect ? "correct" : "wrong"}">
+        <div><strong>Jawabanmu:</strong> ${escapeHtml(userText)}</div>
+        ${!isCorrect ? `<div><strong>Kunci Jawaban:</strong> ${escapeHtml(correctText)}</div>` : ""}
+        <div style="margin-top:6px;"><strong>Penjelasan:</strong> ${escapeHtml(item.exp)}</div>
+      </div>
+    `;
+    pgReviewContainer.appendChild(card);
+  });
+
+  const esaiReviewContainer = document.getElementById("esaiReviewContainer");
+  esaiReviewContainer.innerHTML = "";
+
+  currentSession.esaiQuestions.forEach((item, idx) => {
+    const val = userEsaiAnswers[idx];
+    const card = document.createElement("div");
+    card.className = "question-item";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <div class="question-text" style="margin:0;">${idx + 1}. ${escapeHtml(item.q)}</div>
+        <span class="badge badge-esai">Esai</span>
+      </div>
+      <div class="review-box">
+        <div><strong>Jawabanmu:</strong> ${val ? escapeHtml(val) : "<em>Belum diisi</em>"}</div>
+        <div style="margin-top:6px;"><strong>Pembahasan / Kunci Acuan:</strong> ${escapeHtml(item.ans)}</div>
+      </div>
+    `;
+    esaiReviewContainer.appendChild(card);
+  });
+
+  const nilaiPg = Math.round((correctCount / totalPg) * 100);
+  const wrongCount = totalPg - correctCount;
+
+  document.getElementById("resultMeta").innerHTML = `
+    <strong>Nama:</strong> ${escapeHtml(currentSession.name)} &nbsp;|&nbsp;
+    <strong>Kelas:</strong> ${escapeHtml(currentSession.grade)} &nbsp;|&nbsp;
+    <strong>Semester:</strong> ${escapeHtml(currentSession.semester)} &nbsp;|&nbsp;
+    <strong>Mapel:</strong> ${escapeHtml(currentSession.subject)}
+  `;
+  document.getElementById("scorePgNum").textContent = `${correctCount}/${totalPg}`;
+  document.getElementById("nilaiPgNum").textContent = `${nilaiPg}`;
+  document.getElementById("esaiAnsweredNum").textContent = `${esaiAnsweredCount}/${currentSession.esaiQuestions.length}`;
+  document.getElementById("wrongCountNum").textContent = `${wrongCount}`;
+
+  showScreen(resultScreen);
+});
+
+document.getElementById("retrySameBtn").addEventListener("click", () => {
+  if (!currentSession) return;
+  renderQuiz(currentSession);
+  showScreen(quizScreen);
+});
+
+document.getElementById("newMapelBtn").addEventListener("click", () => {
+  showScreen(setupScreen);
+});
