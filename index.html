@@ -1,147 +1,837 @@
-    `;
-    esaiContainer.appendChild(div);
-  });
-}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Soal SD - Kurikulum Merdeka</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --error-bg: #fef2f2;
+      --error-border: #ef4444;
+      --error-text: #991b1b;
+    }
 
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
-}
+    * {
+      box-sizing: border-box;
+    }
 
-startBtn.addEventListener("click", () => {
-  const name = studentNameInput.value.trim();
-  const grade = gradeSelect.value;
-  const semester = semesterSelect.value;
-  const subject = subjectSelect.value;
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
 
-  if (!name || !grade || !semester || !subject) {
-    setupError.textContent = "Harap lengkapi Nama Lengkap, Kelas, Semester, dan Mata Pelajaran terlebih dahulu.";
-    setupError.classList.remove("hidden");
-    return;
-  }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
 
-  setupError.classList.add("hidden");
-  quizError.classList.add("hidden");
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
 
-  const bank = buildSubjectBank(subject, grade, semester);
-  // 10 mudah + 10 normal + 10 sulit = 30 soal PG (tanpa label tingkat kesulitan di tampilan soal)
-  const pgQuestions = [...bank.easy, ...bank.medium, ...bank.hard];
-  const esaiQuestions = [...bank.esai];
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+    }
 
-  currentSession = {
-    name,
-    grade,
-    semester,
-    subject,
-    pgQuestions,
-    esaiQuestions
-  };
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+    }
 
-  renderQuiz(currentSession);
-  showScreen(quizScreen);
-});
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      font-size: 0.95rem;
+    }
 
-backToSetupBtn.addEventListener("click", () => {
-  showScreen(setupScreen);
-});
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
 
-submitQuizBtn.addEventListener("click", () => {
-  quizForm.requestSubmit();
-});
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-quizForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (!currentSession) return;
+    label {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
 
-  const totalPg = currentSession.pgQuestions.length;
-  const userPgAnswers = [];
-  for (let i = 0; i < totalPg; i++) {
-    const checked = document.querySelector(`input[name="pg_${i}"]:checked`);
-    userPgAnswers.push(checked ? Number(checked.value) : null);
-  }
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
 
-  const userEsaiAnswers = [];
-  let esaiAnsweredCount = 0;
-  for (let i = 0; i < currentSession.esaiQuestions.length; i++) {
-    const ta = document.querySelector(`textarea[name="esai_${i}"]`);
-    const val = ta ? ta.value.trim() : "";
-    if (val.length > 0) esaiAnsweredCount++;
-    userEsaiAnswers.push(val);
-  }
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
 
-  let correctCount = 0;
-  const pgReviewContainer = document.getElementById("pgReviewContainer");
-  pgReviewContainer.innerHTML = "";
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
 
-  currentSession.pgQuestions.forEach((item, idx) => {
-    const userAns = userPgAnswers[idx];
-    const isCorrect = userAns === item.ans;
-    if (isCorrect) correctCount++;
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
 
-    const letters = ["A", "B", "C", "D"];
-    const userText = userAns !== null ? `${letters[userAns]}. ${item.opts[userAns]}` : "Tidak dijawab";
-    const correctText = `${letters[item.ans]}. ${item.opts[item.ans]}`;
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
 
-    const card = document.createElement("div");
-    card.className = "question-item";
-    card.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <div class="question-text" style="margin:0;">${idx + 1}. ${escapeHtml(item.q)}</div>
-        <span class="badge ${isCorrect ? "badge-benar" : "badge-salah"}">${isCorrect ? "Benar" : "Salah"}</span>
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-top: 14px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .badge-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .question-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 6px;
+      border: 1px solid transparent;
+    }
+
+    .option-label:hover {
+      background: #f8fafc;
+      border-color: var(--border);
+    }
+
+    .option-label input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .score-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .feedback-box {
+      padding: 14px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      margin-top: 12px;
+    }
+
+    .review-card {
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .review-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .review-wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .review-esai {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .small-note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- LAYAR 1: IDENTITAS -->
+    <section id="setupScreen" class="card">
+      <h1>Latihan Soal SD</h1>
+      <p class="subtitle">Kurikulum Merdeka • 30 Soal Pilihan Ganda + 10 Soal Esai</p>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="studentName">Nama Lengkap</label>
+          <input id="studentName" type="text" placeholder="Contoh: Azri Farrasyami" />
+        </div>
+
+        <div class="form-group">
+          <label for="gradeSelect">Kelas</label>
+          <select id="gradeSelect">
+            <option value="">-- Pilih Kelas --</option>
+            <option value="1">Kelas 1</option>
+            <option value="2">Kelas 2</option>
+            <option value="3">Kelas 3</option>
+            <option value="4">Kelas 4</option>
+            <option value="5">Kelas 5</option>
+            <option value="6">Kelas 6</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="semesterSelect">Semester</label>
+          <select id="semesterSelect">
+            <option value="">-- Pilih Semester --</option>
+            <option value="1 (Ganjil)">Semester 1 (Ganjil)</option>
+            <option value="2 (Genap)">Semester 2 (Genap)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="subjectSelect">Mata Pelajaran</label>
+          <select id="subjectSelect">
+            <option value="">-- Pilih Mata Pelajaran --</option>
+            <option value="Matematika">Matematika</option>
+            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+            <option value="IPAS">IPAS</option>
+            <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+          </select>
+        </div>
       </div>
-      <div class="review-box ${isCorrect ? "correct" : "wrong"}">
-        <div><strong>Jawabanmu:</strong> ${escapeHtml(userText)}</div>
-        ${!isCorrect ? `<div><strong>Kunci Jawaban:</strong> ${escapeHtml(correctText)}</div>` : ""}
-        <div style="margin-top:6px;"><strong>Penjelasan:</strong> ${escapeHtml(item.exp)}</div>
+
+      <div id="setupError" class="alert hidden"></div>
+
+      <div class="actions">
+        <button id="startBtn" type="button" class="btn btn-primary">Mulai Latihan Soal</button>
       </div>
-    `;
-    pgReviewContainer.appendChild(card);
-  });
+    </section>
 
-  const esaiReviewContainer = document.getElementById("esaiReviewContainer");
-  esaiReviewContainer.innerHTML = "";
+    <!-- LAYAR 2: SOAL -->
+    <section id="quizScreen" class="card hidden">
+      <div class="badge-bar" id="identityBadges"></div>
+      <p class="subtitle">Kerjakan 30 soal Pilihan Ganda dan 10 soal Esai dengan teliti, lalu klik <strong>Kumpulkan Jawaban</strong>.</p>
 
-  currentSession.esaiQuestions.forEach((item, idx) => {
-    const val = userEsaiAnswers[idx];
-    const card = document.createElement("div");
-    card.className = "question-item";
-    card.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <div class="question-text" style="margin:0;">${idx + 1}. ${escapeHtml(item.q)}</div>
-        <span class="badge badge-esai">Esai</span>
+      <form id="quizForm">
+        <h2>Bagian A: Pilihan Ganda (30 Soal)</h2>
+        <div id="pgContainer"></div>
+
+        <h2 style="margin-top: 28px;">Bagian B: Esai / Uraian (10 Soal)</h2>
+        <div id="esaiContainer"></div>
+
+        <div id="quizError" class="alert hidden"></div>
+
+        <div class="actions">
+          <button id="backToSetupBtn" type="button" class="btn btn-secondary">Ubah Identitas</button>
+          <button id="submitQuizBtn" type="button" class="btn btn-primary">Kumpulkan Jawaban</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- LAYAR 3: HASIL & KOREKSI -->
+    <section id="resultScreen" class="card hidden">
+      <h1>Hasil & Koreksi Latihan</h1>
+      <div class="badge-bar" id="resultBadges" style="margin-top: 10px;"></div>
+
+      <div class="score-box">
+        <div class="stat">
+          <div class="stat-label">Skor Pilihan Ganda</div>
+          <div class="stat-value" id="pgScoreText">0 / 30</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Nilai PG</div>
+          <div class="stat-value" id="pgPercentText">0%</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Esai Terisi</div>
+          <div class="stat-value" id="esaiCountText">0 / 10</div>
+        </div>
       </div>
-      <div class="review-box">
-        <div><strong>Jawabanmu:</strong> ${val ? escapeHtml(val) : "<em>Belum diisi</em>"}</div>
-        <div style="margin-top:6px;"><strong>Pembahasan / Kunci Acuan:</strong> ${escapeHtml(item.ans)}</div>
+
+      <div id="feedbackBox" class="feedback-box"></div>
+
+      <h2 style="margin-top: 24px;">Koreksi Pilihan Ganda</h2>
+      <div id="pgReviewContainer"></div>
+
+      <h2 style="margin-top: 24px;">Pembahasan & Kunci Esai</h2>
+      <div id="esaiReviewContainer"></div>
+
+      <div class="actions">
+        <button id="retrySameBtn" type="button" class="btn btn-secondary">Ulangi Paket Ini</button>
+        <button id="newSetupBtn" type="button" class="btn btn-primary">Ganti Identitas / Mapel</button>
       </div>
-    `;
-    esaiReviewContainer.appendChild(card);
-  });
+    </section>
+  </div>
 
-  const nilaiPg = Math.round((correctCount / totalPg) * 100);
-  const wrongCount = totalPg - correctCount;
+  <script>
+    const setupScreen = document.getElementById("setupScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
 
-  document.getElementById("resultMeta").innerHTML = `
-    <strong>Nama:</strong> ${escapeHtml(currentSession.name)} &nbsp;|&nbsp;
-    <strong>Kelas:</strong> ${escapeHtml(currentSession.grade)} &nbsp;|&nbsp;
-    <strong>Semester:</strong> ${escapeHtml(currentSession.semester)} &nbsp;|&nbsp;
-    <strong>Mapel:</strong> ${escapeHtml(currentSession.subject)}
-  `;
-  document.getElementById("scorePgNum").textContent = `${correctCount}/${totalPg}`;
-  document.getElementById("nilaiPgNum").textContent = `${nilaiPg}`;
-  document.getElementById("esaiAnsweredNum").textContent = `${esaiAnsweredCount}/${currentSession.esaiQuestions.length}`;
-  document.getElementById("wrongCountNum").textContent = `${wrongCount}`;
+    const studentNameInput = document.getElementById("studentName");
+    const gradeSelect = document.getElementById("gradeSelect");
+    const semesterSelect = document.getElementById("semesterSelect");
+    const subjectSelect = document.getElementById("subjectSelect");
 
-  showScreen(resultScreen);
-});
+    const setupError = document.getElementById("setupError");
+    const quizError = document.getElementById("quizError");
 
-document.getElementById("retrySameBtn").addEventListener("click", () => {
-  if (!currentSession) return;
-  renderQuiz(currentSession);
-  showScreen(quizScreen);
-});
+    const identityBadges = document.getElementById("identityBadges");
+    const resultBadges = document.getElementById("resultBadges");
+    const pgContainer = document.getElementById("pgContainer");
+    const esaiContainer = document.getElementById("esaiContainer");
+    const quizForm = document.getElementById("quizForm");
 
-document.getElementById("newMapelBtn").addEventListener("click", () => {
-  showScreen(setupScreen);
-});
+    const startBtn = document.getElementById("startBtn");
+    const backToSetupBtn = document.getElementById("backToSetupBtn");
+    const submitQuizBtn = document.getElementById("submitQuizBtn");
+    const retrySameBtn = document.getElementById("retrySameBtn");
+    const newSetupBtn = document.getElementById("newSetupBtn");
+
+    let currentSession = null;
+
+    function showScreen(target) {
+      setupScreen.classList.add("hidden");
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      target.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function buildSubjectBank(subject, grade, semester) {
+      const g = Number(grade);
+      const easy = [];
+      const medium = [];
+      const hard = [];
+      const esai = [];
+
+      if (subject === "Matematika") {
+        for (let i = 1; i <= 10; i++) {
+          const a = g * 2 + i;
+          const b = i + 2;
+          const ans = a + b;
+          easy.push({
+            q: `Jika ${a} benda digabung dengan ${b} benda, berapa jumlah seluruhnya?`,
+            options: [`${ans - 2}`, `${ans}`, `${ans + 3}`, `${ans + 5}`],
+            answer: 1,
+            explanation: `${a} + ${b} = ${ans}.`
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          const faktor1 = Math.max(2, g + (i % 3));
+          const faktor2 = i + 1;
+          const hasilKali = faktor1 * faktor2;
+          const kurang = Math.min(hasilKali - 1, i + 2);
+          const ans = hasilKali - kurang;
+          medium.push({
+            q: `Ada ${faktor1} kotak, tiap kotak berisi ${faktor2} buku. Sebanyak ${kurang} buku dibagikan. Sisa buku adalah...`,
+            options: [`${ans + 4}`, `${ans - 1}`, `${ans}`, `${ans + 2}`],
+            answer: 2,
+            explanation: `(${faktor1} × ${faktor2}) - ${kurang} = ${hasilKali} - ${kurang} = ${ans}.`
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          const hargaSatuan = (g + 2) * 1000;
+          const jumlah = i + 2;
+          const total = hargaSatuan * jumlah;
+          const bayar = total + 5000;
+          const kembali = bayar - total;
+          hard.push({
+            q: `Harga satu alat tulis Rp${hargaSatuan.toLocaleString("id-ID")}. Siswa membeli ${jumlah} buah dan membayar Rp${bayar.toLocaleString("id-ID")}. Berapa uang kembaliannya?`,
+            options: [
+              `Rp${kembali.toLocaleString("id-ID")}`,
+              `Rp${(kembali + 2000).toLocaleString("id-ID")}`,
+              `Rp${total.toLocaleString("id-ID")}`,
+              `Rp${Math.max(0, kembali - 1000).toLocaleString("id-ID")}`
+            ],
+            answer: 0,
+            explanation: `Total belanja = ${jumlah} × Rp${hargaSatuan.toLocaleString("id-ID")} = Rp${total.toLocaleString("id-ID")}. Kembalian = Rp${bayar.toLocaleString("id-ID")} - Rp${total.toLocaleString("id-ID")} = Rp${kembali.toLocaleString("id-ID")}.`
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          const x = g + i;
+          const y = i * 2;
+          esai.push({
+            q: `Sebuah kebun memiliki ${x} baris tanaman dan tiap baris ada ${y} tanaman. Jelaskan cara menghitung jumlah seluruh tanaman dan tuliskan hasilnya!`,
+            keyAnswer: `Kalikan jumlah baris dengan jumlah tanaman per baris: ${x} × ${y} = ${x * y} tanaman.`
+          });
+        }
+      } else if (subject === "Bahasa Indonesia") {
+        const easyPrompts = [
+          ["Kata baku untuk menyebut aktivitas menulis catatan harian adalah...", ["Jurnal", "Jurnalisme", "Kamus", "Peta"], 0, "Penulisan baku sesuai KBBI adalah jurnal."],
+          ["Kalimat yang diakhiri tanda tanya (?) disebut kalimat...", ["Perintah", "Tanya", "Berita", "Seru"], 1, "Kalimat tanya digunakan untuk menanyakan sesuatu dan diakhiri tanda tanya (?)." ],
+          ["Antonim (lawan kata) dari kata 'besar' adalah...", ["Tinggi", "Luas", "Kecil", "Panjang"], 2, "Lawan kata dari besar adalah kecil."],
+          ["Sinonim (persamaan kata) dari kata 'rajin' adalah...", ["Malas", "Giat", "Lambat", "Lupa"], 1, "Giat memiliki makna yang sama atau dekat dengan rajin."],
+          ["Huruf kapital digunakan pada awal...", ["Kata hubung saja", "Kalimat dan nama orang", "Semua kata benda", "Tanda baca"], 1, "Huruf kapital dipakai di awal kalimat serta nama orang/tempat/hari/bulan."],
+          ["Bagian utama yang memuat inti gagasan dalam sebuah paragraf disebut...", ["Kalimat utama", "Judul", "Penutup", "Daftar isi"], 0, "Kalimat utama memuat gagasan pokok paragraf."],
+          ["Cerita rekaan yang tokohnya berupa hewan dan dapat berbicara disebut...", ["Dongeng", "Fabel", "Biografi", "Berita"], 1, "Fabel adalah cerita fiksi dengan tokoh hewan yang berperilaku seperti manusia."],
+          ["Tanda baca untuk mengakhiri kalimat berita adalah...", ["Koma (,)", "Titik (.)", "Seru (!)", "Titik dua (:)"], 1, "Kalimat berita diakhiri dengan tanda titik (.)."],
+          ["Kata tanya yang menanyakan waktu kejadian adalah...", ["Di mana", "Mengapa", "Kapan", "Siapa"], 2, "Kata tanya 'kapan' digunakan untuk menanyakan waktu."],
+          ["Membaca nyaring bertujuan melatih...", ["Kecepatan lari", "Kejelasan lafal dan intonasi", "Menghitung angka", "Menggambar peta"], 1, "Membaca nyaring melatih pelafalan, intonasi, dan kepercayaan diri."]
+        ];
+
+        easyPrompts.forEach(([q, options, answer, explanation]) => {
+          easy.push({ q, options, answer, explanation });
+        });
+
+        for (let i = 1; i <= 10; i++) {
+          medium.push({
+            q: `Dalam bacaan Kelas ${g} Semester ${semester}, jika sebuah paragraf memiliki kalimat utama di awal, maka jenis paragraf tersebut adalah... (Soal ${i})`,
+            options: ["Deduktif", "Induktif", "Campuran", "Deskriptif"],
+            answer: 0,
+            explanation: "Paragraf dengan kalimat utama di awal disebut paragraf deduktif."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          hard.push({
+            q: `Manakah kalimat yang paling efektif dan sesuai kaidah bahasa Indonesia baku untuk laporan kegiatan sekolah? (Kasus ${i})`,
+            options: [
+              "Siswa-siswi mengikuti upacara bendera dengan tertib.",
+              "Para siswa-siswi pada mengikuti upacara dengan tertib sekali.",
+              "Kepada seluruh siswa diharapkan untuk hadir ya.",
+              "Upacara itu dilakukan oleh karena hujan tidak turun."
+            ],
+            answer: 0,
+            explanation: "Kalimat 'Siswa-siswi mengikuti upacara bendera dengan tertib.' ringkas, jelas, dan tidak boros kata."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          esai.push({
+            q: `Tuliskan 2 kalimat saran yang santun untuk menjaga kebersihan kelas (${i})!`,
+            keyAnswer: "Contoh: 1) Sebaiknya kita membuang sampah pada tempatnya setelah istirahat. 2) Mari kita piket bersama agar ruang kelas tetap nyaman belajar."
+          });
+        }
+      } else if (subject === "IPAS") {
+        const easyIpas = [
+          ["Bagian tumbuhan yang berfungsi menyerap air dan zat hara dari tanah adalah...", ["Daun", "Akar", "Bunga", "Buah"], 1, "Akar menyerap air dan mineral dari dalam tanah."],
+          ["Sumber energi cahaya dan panas terbesar di tata surya bagi Bumi adalah...", ["Bulan", "Matahari", "Bintang jatuh", "Lampu"], 1, "Matahari merupakan pusat tata surya dan sumber energi utama di Bumi."],
+          ["Wujud benda yang bentuknya berubah mengikuti wadahnya namun volumenya tetap adalah...", ["Padat", "Cair", "Gas", "Logam"], 1, "Zat cair mengikuti bentuk wadahnya dan volumenya tetap."],
+          ["Hewan pemakan tumbuhan disebut...", ["Karnivora", "Herbivora", "Omnivora", "Insektivora"], 1, "Herbivora adalah hewan pemakan tumbuhan."],
+          ["Perubahan wujud benda cair menjadi gas disebut...", ["Membeku", "Mencair", "Menguap", "Mengembun"], 2, "Menguap adalah perubahan wujud dari cair menjadi gas."],
+          ["Organ tubuh manusia yang berfungsi memompa darah ke seluruh tubuh adalah...", ["Paru-paru", "Jantung", "Lambung", "Ginjal"], 1, "Jantung memompa darah ke seluruh tubuh."],
+          ["Benda yang dapat ditarik kuat oleh magnet umumnya terbuat dari...", ["Kayu", "Plastik", "Besi", "Karet"], 2, "Besi merupakan bahan magnetik yang dapat ditarik magnet."],
+          ["Contoh sumber energi alternatif yang ramah lingkungan adalah...", ["Tenaga surya", "Batu bara", "Minyak tanah", "Solar"], 0, "Tenaga surya memanfaatkan cahaya matahari dan ramah lingkungan."],
+          ["Perpindahan panas melalui zat perantara tanpa disertai perpindahan partikel zat disebut...", ["Konduksi", "Konveksi", "Radiasi", "Evaporasi"], 0, "Konduksi adalah perpindahan kalor melalui zat perantara tanpa perpindahan partikel."],
+          ["Tumbuhan hijau membuat makanannya sendiri melalui proses...", ["Fotosintesis", "Respirasi", "Reboisasi", "Kondensasi"], 0, "Fotosintesis adalah proses pembuatan makanan pada tumbuhan hijau dengan bantuan cahaya."]
+        ];
+
+        easyIpas.forEach(([q, options, answer, explanation]) => {
+          easy.push({ q, options, answer, explanation });
+        });
+
+        for (let i = 1; i <= 10; i++) {
+          medium.push({
+            q: `Jika hutan di sekitar daerah aliran sungai ditebang habis secara liar, dampak yang paling mungkin terjadi adalah... (Kajian ${i})`,
+            options: [
+              "Penyerapan air berkurang dan risiko banjir meningkat",
+              "Tanah menjadi semakin subur selamanya",
+              "Udara semakin sejuk tanpa pohon",
+              "Air sungai selalu jernih sepanjang tahun"
+            ],
+            answer: 0,
+            explanation: "Akar pohon membantu menahan tanah dan menyerap air; jika ditebang habis, risiko banjir dan erosi meningkat."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          hard.push({
+            q: `Mengapa menghemat listrik di rumah dan sekolah penting bagi keberlanjutan lingkungan? (Analisis ${i})`,
+            options: [
+              "Mengurangi beban pembangkit energi dan menekan emisi gas rumah kaca",
+              "Membuat alat elektronik cepat rusak",
+              "Menghilangkan kebutuhan cahaya alami",
+              "Meningkatkan penggunaan bahan bakar fosil"
+            ],
+            answer: 0,
+            explanation: "Menghemat listrik mengurangi pemakaian sumber energi dan emisi karbon."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          esai.push({
+            q: `Sebutkan 2 cara menghemat air bersih di lingkungan rumah atau sekolah (${i})!`,
+            keyAnswer: "Contoh: Mematikan keran air saat tidak digunakan dan menampung air sisa cucian bersih untuk menyiram tanaman."
+          });
+        }
+      } else {
+        // Pendidikan Pancasila
+        const easyPancasila = [
+          ["Sila pertama Pancasila dilambangkan dengan...", ["Bintang", "Rantai", "Pohon beringin", "Padi dan kapas"], 0, "Sila ke-1 (Ketuhanan Yang Maha Esa) dilambangkan dengan bintang."],
+          ["Sila kedua Pancasila dilambangkan dengan...", ["Bintang", "Rantai", "Kepala banteng", "Padi dan kapas"], 1, "Sila ke-2 (Kemanusiaan yang adil dan beradab) dilambangkan dengan rantai."],
+          ["Musyawarah untuk mufakat mencerminkan pengamalan sila ke-...", ["Dua", "Tiga", "Empat", "Lima"], 2, "Musyawarah mufakat sesuai dengan sila ke-4 Pancasila."],
+          ["Bersikap adil terhadap sesama teman sesuai dengan nilai sila ke-...", ["Satu", "Dua", "Tiga", "Lima"], 3, "Keadilan sosial bagi seluruh rakyat Indonesia adalah sila ke-5."],
+          ["Menghormati teman yang sedang beribadah sesuai agamanya merupakan sikap...", ["Toleransi", "Sombong", "Acuh tak acuh", "Memaksa"], 0, "Menghargai perbedaan keyakinan adalah wujud sikap toleransi."],
+          ["Aturan tertulis yang dibuat bersama di kelas disebut...", ["Kesepakatan kelas", "Legenda", "Pantun", "Iklan"], 0, "Kesepakatan kelas dibuat bersama agar suasana belajar tertib."],
+          ["Semboyan bangsa Indonesia yang tertulis pada lambang negara adalah...", ["Tut Wuri Handayani", "Bhinneka Tunggal Ika", "Ing Ngarsa Sung Tulada", "Satu Nusa Satu Bangsa"], 1, "Semboyan negara Indonesia adalah Bhinneka Tunggal Ika."],
+          ["Mengikuti upacara bendera dengan khidmat menumbuhkan rasa...", ["Cinta tanah air", "Malas", "Mementingkan diri sendiri", "Ragu-ragu"], 0, "Upacara bendera menumbuhkan sikap cinta tanah air dan disiplin."],
+          ["Hak seorang siswa di sekolah adalah...", ["Memperoleh pelajaran dan bimbingan", "Merusak fasilitas sekolah", "Datang terlambat terus-menerus", "Mengganggu teman belajar"], 0, "Siswa berhak mendapatkan pembelajaran dan bimbingan dari guru."],
+          ["Kewajiban siswa saat jam pelajaran berlangsung adalah...", ["Memperhatikan penjelasan guru", "Bermain sendiri di belakang", "Membuang sampah sembarangan", "Mengambil barang teman tanpa izin"], 0, "Memperhatikan pelajaran dan menaati tata tertib merupakan kewajiban siswa."]
+        ];
+
+        easyPancasila.forEach(([q, options, answer, explanation]) => {
+          easy.push({ q, options, answer, explanation });
+        });
+
+        for (let i = 1; i <= 10; i++) {
+          medium.push({
+            q: `Saat diskusi kelompok tidak mencapai kesepakatan langsung, sikap yang paling tepat dilakukan adalah... (Situasi ${i})`,
+            options: [
+              "Mendengarkan pendapat semua anggota dan mencari titik temu",
+              "Memaksakan pendapat sendiri",
+              "Marah lalu keluar dari kelompok",
+              "Mengabaikan pendapat teman"
+            ],
+            answer: 0,
+            explanation: "Musyawarah mengutamakan saling menghargai pendapat untuk mencapai mufakat."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          hard.push({
+            q: `Bagaimana menyeimbangkan hak dan kewajiban di lingkungan sekolah agar tercipta kerukunan? (Refleksi ${i})`,
+            options: [
+              "Menjalankan kewajiban terlebih dahulu lalu menuntut hak secara wajar",
+              "Menuntut hak tanpa peduli kewajiban",
+              "Membebankan semua tugas piket ke satu orang",
+              "Melanggar aturan saat tidak ada guru"
+            ],
+            answer: 0,
+            explanation: "Hak dan kewajiban berjalan seimbang; menunaikan kewajiban membantu terpenuhinya hak bersama."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          esai.push({
+            q: `Jelaskan satu contoh sikap rukun dengan teman yang berbeda daerah asal di sekolah (${i})!`,
+            keyAnswer: "Contoh: Berteman baik tanpa membeda-bedakan asal daerah, saling membantu saat kesulitan, dan menghargai kebiasaan daerah teman."
+          });
+        }
+      }
+
+      return { easy, medium, hard, esai };
+    }
+
+    function renderQuiz(session) {
+      identityBadges.innerHTML = `
+        <span class="badge">Nama: ${escapeHtml(session.name)}</span>
+        <span class="badge">Kelas ${escapeHtml(session.grade)}</span>
+        <span class="badge">Semester ${escapeHtml(session.semester)}</span>
+        <span class="badge">Mapel: ${escapeHtml(session.subject)}</span>
+      `;
+
+      pgContainer.innerHTML = "";
+      session.pgQuestions.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "question-item";
+        const optionsHtml = item.options
+          .map((opt, optIdx) => {
+            const letter = ["A", "B", "C", "D"][optIdx] || String(optIdx + 1);
+            return `
+              <label class="option-label">
+                <input type="radio" name="pg_${idx}" value="${optIdx}" />
+                <span><strong>${letter}.</strong> ${escapeHtml(opt)}</span>
+              </label>
+            `;
+          })
+          .join("");
+
+        div.innerHTML = `
+          <div class="q-title">${idx + 1}. ${escapeHtml(item.q)}</div>
+          ${optionsHtml}
+        `;
+        pgContainer.appendChild(div);
+      });
+
+      esaiContainer.innerHTML = "";
+      session.esaiQuestions.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "question-item";
+        div.innerHTML = `
+          <div class="q-title">${idx + 1}. ${escapeHtml(item.q)}</div>
+          <textarea name="esai_${idx}" placeholder="Tulis jawaban uraian kamu di sini..."></textarea>
+        `;
+        esaiContainer.appendChild(div);
+      });
+    }
+
+    startBtn.addEventListener("click", () => {
+      const name = studentNameInput.value.trim();
+      const grade = gradeSelect.value;
+      const semester = semesterSelect.value;
+      const subject = subjectSelect.value;
+
+      if (!name || !grade || !semester || !subject) {
+        setupError.textContent = "Harap lengkapi Nama Lengkap, Kelas, Semester, dan Mata Pelajaran terlebih dahulu.";
+        setupError.classList.remove("hidden");
+        return;
+      }
+
+      setupError.classList.add("hidden");
+      quizError.classList.add("hidden");
+
+      const bank = buildSubjectBank(subject, grade, semester);
+      // 10 mudah + 10 normal + 10 sulit = 30 soal PG (tanpa label tingkat kesulitan di tampilan soal)
+      const pgQuestions = [...bank.easy, ...bank.medium, ...bank.hard];
+      const esaiQuestions = [...bank.esai];
+
+      currentSession = {
+        name,
+        grade,
+        semester,
+        subject,
+        pgQuestions,
+        esaiQuestions
+      };
+
+      renderQuiz(currentSession);
+      showScreen(quizScreen);
+    });
+
+    backToSetupBtn.addEventListener("click", () => {
+      showScreen(setupScreen);
+    });
+
+    submitQuizBtn.addEventListener("click", () => {
+      quizForm.requestSubmit();
+    });
+
+    quizForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentSession) return;
+
+      const totalPg = currentSession.pgQuestions.length;
+      const userPgAnswers = [];
+      for (let i = 0; i < totalPg; i++) {
+        const checked = document.querySelector(`input[name="pg_${i}"]:checked`);
+        userPgAnswers.push(checked ? Number(checked.value) : null);
+      }
+
+      const userEsaiAnswers = [];
+      let esaiAnsweredCount = 0;
+      for (let i = 0; i < currentSession.esaiQuestions.length; i++) {
+        const ta = document.querySelector(`textarea[name="esai_${i}"]`);
+        const val = ta ? ta.value.trim() : "";
+        if (val.length > 0) esaiAnsweredCount++;
+        userEsaiAnswers.push(val);
+      }
+
+      let correctCount = 0;
+      const pgReviewContainer = document.getElementById("pgReviewContainer");
+      pgReviewContainer.innerHTML = "";
+
+      currentSession.pgQuestions.forEach((item, idx) => {
+        const chosen = userPgAnswers[idx];
+        const isCorrect = chosen === item.answer;
+        if (isCorrect) correctCount++;
+
+        const chosenText = chosen !== null ? item.options[chosen] : "Belum dijawab";
+        const rightText = item.options[item.answer];
+
+        const card = document.createElement("div");
+        card.className = `review-card ${isCorrect ? "review-correct" : "review-wrong"}`;
+        card.innerHTML = `
+          <div><strong>Soal ${idx + 1}:</strong> ${escapeHtml(item.q)}</div>
+          <div style="margin-top: 6px;">Jawaban kamu: <strong>${escapeHtml(chosenText)}</strong></div>
+          <div>Kunci jawaban: <strong>${escapeHtml(rightText)}</strong></div>
+          <div class="small-note" style="color: inherit; opacity: 0.92;">Pembahasan: ${escapeHtml(item.explanation)}</div>
+        `;
+        pgReviewContainer.appendChild(card);
+      });
+
+      const esaiReviewContainer = document.getElementById("esaiReviewContainer");
+      esaiReviewContainer.innerHTML = "";
+
+      currentSession.esaiQuestions.forEach((item, idx) => {
+        const ansText = userEsaiAnswers[idx] || "(Tidak diisi)";
+        const card = document.createElement("div");
+        card.className = "review-card review-esai";
+        card.innerHTML = `
+          <div><strong>Esai ${idx + 1}:</strong> ${escapeHtml(item.q)}</div>
+          <div style="margin-top: 6px;">Jawaban kamu: <strong>${escapeHtml(ansText)}</strong></div>
+          <div class="small-note" style="color: inherit; opacity: 0.95;">Acuan jawaban: ${escapeHtml(item.keyAnswer)}</div>
+        `;
+        esaiReviewContainer.appendChild(card);
+      });
+
+      const percent = Math.round((correctCount / totalPg) * 100);
+
+      resultBadges.innerHTML = `
+        <span class="badge">Nama: ${escapeHtml(currentSession.name)}</span>
+        <span class="badge">Kelas ${escapeHtml(currentSession.grade)}</span>
+        <span class="badge">Semester ${escapeHtml(currentSession.semester)}</span>
+        <span class="badge">Mapel: ${escapeHtml(currentSession.subject)}</span>
+      `;
+
+      document.getElementById("pgScoreText").textContent = `${correctCount} / ${totalPg}`;
+      document.getElementById("pgPercentText").textContent = `${percent}%`;
+      document.getElementById("esaiCountText").textContent = `${esaiAnsweredCount} / ${currentSession.esaiQuestions.length}`;
+
+      let feedbackMsg = "";
+      if (percent >= 85) {
+        feedbackMsg = `Luar biasa, ${currentSession.name}! Pemahamanmu pada mata pelajaran ${currentSession.subject} sangat baik. Pertahankan ketelitianmu dan lengkapi jawaban esai dengan penjelasan yang runtut.`;
+      } else if (percent >= 65) {
+        feedbackMsg = `Bagus, ${currentSession.name}! Kamu sudah menguasai sebagian besar materi ${currentSession.subject}. Pelajari kembali pembahasan pada soal yang masih keliru agar nilaimu makin meningkat.`;
+      } else {
+        feedbackMsg = `Tetap semangat, ${currentSession.name}! Jadikan hasil ini sebagai bahan belajar. Baca ulang pembahasan tiap soal ${currentSession.subject} lalu coba latihan lagi.`;
+      }
+
+      document.getElementById("feedbackBox").innerHTML = `
+        <strong>Umpan Balik Belajar:</strong>
+        <p style="margin: 6px 0 0;">${escapeHtml(feedbackMsg)}</p>
+      `;
+
+      showScreen(resultScreen);
+    });
+
+    retrySameBtn.addEventListener("click", () => {
+      if (!currentSession) return;
+      renderQuiz(currentSession);
+      showScreen(quizScreen);
+    });
+
+    newSetupBtn.addEventListener("click", () => {
+      showScreen(setupScreen);
+    });
+  </script>
+</body>
+</html>
