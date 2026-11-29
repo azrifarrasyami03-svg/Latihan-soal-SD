@@ -35,6 +35,37 @@
       color: var(--text);
       line-height: 1.5;
     }
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+    .welcome-logo {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.2rem;
+    }
 
     .container {
       max-width: 860px;
@@ -283,16 +314,28 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="container">    <!-- LAYAR 0: LOGO AWAL -->
+    <section id="welcomeScreen" class="card">
+      <div class="welcome-box">
+        <div class="welcome-logo" aria-label="Logo 🤙">🤙</div>
+        <h1 style="margin: 0 0 6px;">Latihan Soal SD</h1>
+        <p class="subtitle">Kurikulum Merdeka</p>
+        <div class="actions" style="justify-content: center; margin-top: 22px;">
+          <button id="goToSetupBtn" type="button" class="btn btn-primary">Lanjut Isi Identitas</button>
+        </div>
+      </div>
+    </section>
+.
     <!-- LAYAR 1: IDENTITAS -->
-    <section id="setupScreen" class="card">
+        <section id="setupScreen" class="card hidden">
+
       <h1>Latihan Soal SD</h1>
       <p class="subtitle">Kurikulum Merdeka • 30 Soal Pilihan Ganda + 10 Soal Esai</p>
 
       <div class="grid-2">
         <div class="form-group">
           <label for="studentName">Nama Lengkap</label>
-          <input id="studentName" type="text" placeholder="Contoh: Azri Farrasyami" />
+          <input id="studentName" type="text" placeholder="Contoh: Nama Lengkap" />
         </div>
 
         <div class="form-group">
