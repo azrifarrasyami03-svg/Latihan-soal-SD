@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -366,10 +366,14 @@
           <label for="subjectSelect">Mata Pelajaran</label>
           <select id="subjectSelect">
             <option value="">-- Pilih Mata Pelajaran --</option>
+            <option value="PAI">PAI</option>
+            <option value="PPKn">PPKn</option>
             <option value="Matematika">Matematika</option>
-            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+            <option value="B. Indonesia">B. Indonesia</option>
+            <option value="SBdP">SBdP</option>
             <option value="IPAS">IPAS</option>
-            <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+            <option value="PJOK">PJOK</option>
+            <option value="B. Inggris">B. Inggris</option>
           </select>
         </div>
       </div>
@@ -549,7 +553,7 @@
             keyAnswer: `Kalikan jumlah baris dengan jumlah tanaman per baris: ${x} × ${y} = ${x * y} tanaman.`
           });
         }
-      } else if (subject === "Bahasa Indonesia") {
+      } else if (subject === "B. Indonesia") {
         const easyPrompts = [
           ["Kata baku untuk menyebut aktivitas menulis catatan harian adalah...", ["Jurnal", "Jurnalisme", "Kamus", "Peta"], 0, "Penulisan baku sesuai KBBI adalah jurnal."],
           ["Kalimat yang diakhiri tanda tanya (?) disebut kalimat...", ["Perintah", "Tanya", "Berita", "Seru"], 1, "Kalimat tanya digunakan untuk menanyakan sesuatu dan diakhiri tanda tanya (?)."],
@@ -648,8 +652,8 @@
             keyAnswer: "Contoh: Mematikan keran air saat tidak digunakan dan menampung air sisa cucian bersih untuk menyiram tanaman."
           });
         }
-      } else {
-        const easyPancasila = [
+      } else if (subject === "PPKn") {
+        const easyPpkn = [
           ["Sila pertama Pancasila dilambangkan dengan...", ["Bintang", "Rantai", "Pohon beringin", "Padi dan kapas"], 0, "Sila ke-1 (Ketuhanan Yang Maha Esa) dilambangkan dengan bintang."],
           ["Sila kedua Pancasila dilambangkan dengan...", ["Bintang", "Rantai", "Kepala banteng", "Padi dan kapas"], 1, "Sila ke-2 (Kemanusiaan yang adil dan beradab) dilambangkan dengan rantai."],
           ["Musyawarah untuk mufakat mencerminkan pengamalan sila ke-...", ["Dua", "Tiga", "Empat", "Lima"], 2, "Musyawarah mufakat sesuai dengan sila ke-4 Pancasila."],
@@ -662,7 +666,7 @@
           ["Kewajiban siswa saat jam pelajaran berlangsung adalah...", ["Memperhatikan penjelasan guru", "Bermain sendiri di belakang", "Membuang sampah sembarangan", "Mengambil barang teman tanpa izin"], 0, "Memperhatikan pelajaran dan menaati tata tertib merupakan kewajiban siswa."]
         ];
 
-        easyPancasila.forEach(([q, options, answer, explanation]) => {
+        easyPpkn.forEach(([q, options, answer, explanation]) => {
           easy.push({ q, options, answer, explanation });
         });
 
@@ -698,6 +702,215 @@
           esai.push({
             q: `Jelaskan satu contoh sikap rukun dengan teman yang berbeda daerah asal di sekolah (${i})!`,
             keyAnswer: "Contoh: Berteman baik tanpa membeda-bedakan asal daerah, saling membantu saat kesulitan, dan menghargai kebiasaan daerah teman."
+          });
+        }
+      } else if (subject === "PAI") {
+        const easyPai = [
+          ["Kitab suci umat Islam yang diturunkan kepada Nabi Muhammad saw. adalah...", ["Al-Qur'an", "Injil", "Taurat", "Zabur"], 0, "Kitab suci umat Islam adalah Al-Qur'an."],
+          ["Rukun Islam yang pertama adalah membaca...", ["Syahadat", "Salat", "Zakat", "Puasa"], 0, "Rukun Islam yang pertama adalah mengucapkan dua kalimat syahadat."],
+          ["Jumlah rukun iman dalam agama Islam ada...", ["4", "5", "6", "7"], 2, "Rukun iman ada 6 perkara."],
+          ["Shalat wajib sehari semalam bagi umat Islam berjumlah...", ["3 rakaat", "5 waktu", "7 waktu", "2 waktu"], 1, "Shalat fardu/wajib berjumlah 5 waktu sehari semalam."],
+          ["Sebelum melaksanakan shalat, umat Islam diwajibkan berwudhu untuk menghilangkan...", ["Hadas kecil", "Hadas besar", "Rasa lapar", "Rasa kantuk"], 0, "Wudhu menyucikan anggota tubuh dari hadas kecil sebelum shalat."],
+          ["Sifat wajib bagi Allah Swt. yang berarti 'Maha Mengetahui' adalah...", ["Al-'Alim", "Al-Khabir", "As-Sami'", "Al-Basir"], 0, "Al-'Alim berarti Maha Mengetahui."],
+          ["Nabi terakhir utusan Allah Swt. adalah...", ["Nabi Isa a.s.", "Nabi Musa a.s.", "Nabi Muhammad saw.", "Nabi Ibrahim a.s."], 2, "Nabi Muhammad saw. adalah nabi dan rasul terakhir."],
+          ["Berkata jujur dan tidak berbohong merupakan perilaku terpuji yang disebut...", ["Jujur (Siddiq)", "Sombong", "Kikir", "Dendam"], 0, "Jujur adalah berkata dan bersikap sesuai kenyataan."],
+          ["Surat pertama dalam Al-Qur'an adalah...", ["Al-Fatihah", "An-Nas", "Al-Falaq", "Al-Ikhlas"], 0, "Al-Fatihah merupakan surat pembuka dalam Al-Qur'an."],
+          ["Menghormati dan berbakti kepada kedua orang tua disebut...", ["Birrul walidain", "Tawakal", "Qana'ah", "Riya"], 0, "Berbakti kepada orang tua disebut birrul walidain."]
+        ];
+
+        easyPai.forEach(([q, options, answer, explanation]) => {
+          easy.push({ q, options, answer, explanation });
+        });
+
+        for (let i = 1; i <= 10; i++) {
+          medium.push({
+            q: `Dalam pembelajaran PAI Kelas ${g} Semester ${semester}, sikap yang tepat ketika melihat teman terjatuh adalah... (Situasi ${i})`,
+            options: [
+              "Segera menolong dan menanyakan keadaannya",
+              "Menertawakannya bersama teman lain",
+              "Membiarkannya begitu saja",
+              "Merekam tanpa menolong"
+            ],
+            answer: 0,
+            explanation: "Saling tolong-menolong dalam kebaikan merupakan ajaran penting dalam Islam."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          hard.push({
+            q: `Mengapa menjaga amanah (kepercayaan) sangat penting dalam kehidupan sehari-hari? (Kajian ${i})`,
+            options: [
+              "Menumbuhkan rasa saling percaya dan menjaga hubungan baik",
+              "Agar mendapat pujian semata",
+              "Supaya bisa menyembunyikan kesalahan",
+              "Agar tidak perlu bekerja sama"
+            ],
+            answer: 0,
+            explanation: "Menjaga amanah membangun kepercayaan dan ketenteraman di masyarakat."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          esai.push({
+            q: `Tuliskan 2 contoh perilaku terpuji yang bisa kamu lakukan di sekolah (${i})!`,
+            keyAnswer: "Contoh: Berkata jujur kepada guru dan teman, serta membantu teman yang kesulitan memahami pelajaran."
+          });
+        }
+      } else if (subject === "SBdP") {
+        const easySbdp = [
+          ["Warna merah, kuning, dan biru termasuk kelompok warna...", ["Primer", "Sekunder", "Tersier", "Netral"], 0, "Merah, kuning, dan biru adalah warna dasar (primer)."],
+          ["Campuran warna merah dan kuning menghasilkan warna...", ["Oranye / Jingga", "Ungu", "Hijau", "Cokelat"], 0, "Merah + kuning menghasilkan warna oranye (jingga)."],
+          ["Panjang pendek bunyi dalam sebuah lagu disebut...", ["Ritme / Irama", "Tempo", "Dinamika", "Birama"], 0, "Ritme atau irama berkaitan dengan pola panjang pendek bunyi."],
+          ["Cepat lambatnya lagu saat dinyanyikan disebut...", ["Tempo", "Nada", "Lirik", "Harmoni"], 0, "Tempo adalah ukuran cepat atau lambatnya sebuah lagu."],
+          ["Bahan lunak yang biasa digunakan untuk membuat karya patung atau kerajinan adalah...", ["Tanah liat / Plastisin", "Besi", "Kaca", "Batu granit"], 0, "Tanah liat dan plastisin mudah dibentuk untuk kerajinan tiga dimensi."],
+          ["Karya seni yang memiliki panjang, lebar, dan tinggi disebut karya...", ["Tiga dimensi (3D)", "Dua dimensi (2D)", "Satu dimensi", "Datar"], 0, "Karya tiga dimensi memiliki volume/ruang sehingga dapat dilihat dari berbagai arah."],
+          ["Gambar yang memiliki panjang dan lebar saja disebut karya...", ["Dua dimensi (2D)", "Tiga dimensi (3D)", "Patung", "Maket"], 1, "Lukisan dan gambar di kertas termasuk karya seni dua dimensi."],
+          ["Gerakan tangan, kaki, dan kepala yang disusun secara teratur disebut...", ["Tari", "Pantun", "Cerpen", "Sketsa"], 0, "Gerak tubuh yang berirama dan teratur merupakan unsur utama seni tari."],
+          ["Alat musik yang dimainkan dengan cara dipukul adalah...", ["Kendang / Gendang", "Seruling", "Biola", "Gitarklasik"], 0, "Kendang dimainkan dengan cara dipukul."],
+          ["Unsur seni rupa yang terbentuk dari pertemuan beberapa garis disebut...", ["Bidang / Bentuk", "Nada", "Sajak", "Bait"], 0, "Garis yang menutup atau bertemu membentuk bidang atau bentuk."]
+        ];
+
+        easySbdp.forEach(([q, options, answer, explanation]) => {
+          easy.push({ q, options, answer, explanation });
+        });
+
+        for (let i = 1; i <= 10; i++) {
+          medium.push({
+            q: `Saat menggambar pemandangan alam Kelas ${g} Semester ${semester}, warna hijau dan biru biasanya dipakai untuk menggambarkan... (Soal ${i})`,
+            options: [
+              "Pepohonan/bukit dan langit/air",
+              "Api dan bara panas",
+              "Lampu malam saja",
+              "Bayangan hitam pekat saja"
+            ],
+            answer: 0,
+            explanation: "Hijau identik dengan tumbuhan/alam dan biru identik dengan langit atau air."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          hard.push({
+            q: `Apa manfaat memanfaatkan bahan bekas di sekitar sekolah untuk kerajinan SBdP? (Kajian ${i})`,
+            options: [
+              "Melatih kreativitas sekaligus mengurangi sampah lingkungan",
+              "Membuat kelas menjadi kotor",
+              "Menghabiskan bahan baru secara berlebihan",
+              "Menghindari kegiatan menggambar"
+            ],
+            answer: 0,
+            explanation: "Memanfaatkan bahan bekas mengasah kreativitas dan mendukung peduli lingkungan."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          esai.push({
+            q: `Sebutkan 2 alat atau bahan yang digunakan untuk menggambar atau mewarnai (${i})!`,
+            keyAnswer: "Contoh: Kertas gambar, pensil warna, krayon, atau spidol."
+          });
+        }
+      } else if (subject === "PJOK") {
+        const easyPjok = [
+          ["Gerakan yang dilakukan sebelum olahraga untuk mencegah cedera disebut...", ["Pemanasan", "Pendinginan", "Lari cepat", "Push up"], 0, "Pemanasan mempersiapkan otot dan sendi sebelum berolahraga."],
+          ["Gerakan yang dilakukan setelah olahraga agar tubuh kembali rileks disebut...", ["Pendinginan", "Pemanasan", "Sprint", "Melompat"], 0, "Pendinginan membantu menurunkan detak jantung dan melemaskan otot."],
+          ["Berjalan dan berlari termasuk gerak dasar...", ["Lokomotor", "Non-lokomotor", "Manipulatif", "Keseimbangan statis"], 0, "Gerak lokomotor adalah gerak berpindah tempat."],
+          ["Menekuk dan memutar badan di tempat termasuk gerak dasar...", ["Non-lokomotor", "Lokomotor", "Manipulatif", "Lompat jauh"], 0, "Gerak non-lokomotor dilakukan tanpa berpindah tempat."],
+          ["Melempar dan menangkap bola termasuk gerak dasar...", ["Manipulatif", "Lokomotor", "Non-lokomotor", "Pemanasan"], 0, "Gerak manipulatif melibatkan penguasaan benda seperti bola."],
+          ["Sikap berdiri dengan satu kaki melatih...", ["Keseimbangan", "Kecepatan lari", "Kekuatan lempar", "Kelenturan pinggang"], 0, "Bertumpu pada satu kaki melatih keseimbangan tubuh."],
+          ["Menjaga kebersihan pakaian olahraga setelah dipakai bertujuan untuk...", ["Menjaga kesehatan dan kebersihan diri", "Membuat baju cepat kusut", "Menghindari cuci baju", "Mengurangi waktu istirahat"], 0, "Mengganti dan membersihkan pakaian olahraga menjaga kebersihan dan kesehatan kulit."],
+          ["Dalam permainan beregu, sikap yang harus dijunjung tinggi adalah...", ["Sportivitas dan kerja sama", "Curang dan egois", "Marah pada wasit", "Menyalahkan teman"], 0, "Sportivitas dan kerja sama membuat permainan berjalan adil dan menyenangkan."],
+          ["Tidur cukup dan minum air putih membantu menjaga...", ["Kebugaran jasmani", "Rasa lelah berlebih", "Kebiasaan begadang", "Cedera otot"], 0, "Istirahat cukup dan hidrasi mendukung kebugaran tubuh."],
+          ["Sebelum berenang, siswa perlu memperhatikan...", ["Aturan keselamatan dan pengawasan guru", "Berlari di tepi kolam yang licin", "Melompat ke bagian dalam tanpa izin", "Berenang sendirian"], 0, "Keselamatan di air wajib diutamakan dengan mengikuti aturan dan arahan guru."]
+        ];
+
+        easyPjok.forEach(([q, options, answer, explanation]) => {
+          easy.push({ q, options, answer, explanation });
+        });
+
+        for (let i = 1; i <= 10; i++) {
+          medium.push({
+            q: `Pada pelajaran PJOK Kelas ${g} Semester ${semester}, mengapa pemanasan tidak boleh dilewatkan? (Soal ${i})`,
+            options: [
+              "Membantu mengurangi risiko cedera otot dan kram",
+              "Agar cepat selesai olahraga",
+              "Supaya tidak perlu minum air",
+              "Agar bisa langsung bertanding keras"
+            ],
+            answer: 0,
+            explanation: "Pemanasan meningkatkan aliran darah ke otot dan mengurangi risiko cedera."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          hard.push({
+            q: `Bagaimana cara menunjukkan sportivitas saat tim kamu kalah dalam permainan olahraga di sekolah? (Kajian ${i})`,
+            options: [
+              "Menerima kekalahan dengan lapang dada dan memberi selamat kepada lawan",
+              "Membanting peralatan olahraga",
+              "Menolak berjabat tangan",
+              "Mengajak bertengkar"
+            ],
+            answer: 0,
+            explanation: "Sportivitas berarti bermain jujur serta menerima menang atau kalah dengan sikap dewasa."
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          esai.push({
+            q: `Jelaskan satu manfaat melakukan pemanasan sebelum berolahraga (${i})!`,
+            keyAnswer: "Contoh: Membantu melemaskan otot dan mempersiapkan tubuh agar tidak mudah mengalami cedera saat berolahraga."
+          });
+        }
+      } else {
+        // B. Inggris
+        const easyEnglish = [
+          ["'Good morning' in Indonesian means...", ["Selamat pagi", "Selamat malam", "Sampai jumpa", "Terima kasih"], 0, "'Good morning' berarti selamat pagi."],
+          ["'Apple' in Indonesian is...", ["Apel", "Jeruk", "Pisang", "Mangga"], 0, "'Apple' berarti apel."],
+          ["The color of a ripe banana is...", ["Yellow", "Blue", "Black", "Purple"], 0, "'Yellow' berarti kuning."],
+          ["'Book' in Indonesian means...", ["Buku", "Pensil", "Meja", "Kursi"], 0, "'Book' berarti buku."],
+          ["Number 'seven' in digits is...", ["7", "5", "9", "3"], 0, "'Seven' adalah angka 7."],
+          ["'Thank you' is used to express...", ["Gratitude / Terima kasih", "Apology / Maaf", "Farewell / Pamit", "Greeting / Sapaan"], 0, "'Thank you' digunakan untuk mengucapkan terima kasih."],
+          ["'Cat' in Indonesian is...", ["Kucing", "Anjing", "Burung", "Ikan"], 0, "'Cat' berarti kucing."],
+          ["'Water' in Indonesian means...", ["Air", "Api", "Tanah", "Angin"], 0, "'Water' berarti air."],
+          ["'School' in Indonesian is...", ["Sekolah", "Pasar", "Rumah sakit", "Taman"], 0, "'School' berarti sekolah."],
+          ["'Red' means...", ["Merah", "Hijau", "Putih", "Cokelat"], 0, "'Red' berarti merah."]
+        ];
+
+        easyEnglish.forEach(([q, options, answer, explanation]) => {
+          easy.push({ q, options, answer, explanation });
+        });
+
+        for (let i = 1; i <= 10; i++) {
+          medium.push({
+            q: `In Grade ${g} Semester ${semester}, if someone says 'How are you?', a polite reply is... (Item ${i})`,
+            options: [
+              "I am fine, thank you.",
+              "My name is table.",
+              "Yesterday is blue.",
+              "No, I am a pencil."
+            ],
+            answer: 0,
+            explanation: "Respons umum dan sopan untuk 'How are you?' adalah 'I am fine, thank you.'"
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          hard.push({
+            q: `Choose the correct sentence to tell someone to open the door politely. (Case ${i})`,
+            options: [
+              "Please open the door.",
+              "Door open please you.",
+              "Open door the please.",
+              "Is open the door."
+            ],
+            answer: 0,
+            explanation: "Susunan kalimat perintah sopan yang tepat adalah 'Please open the door.'"
+          });
+        }
+
+        for (let i = 1; i <= 10; i++) {
+          esai.push({
+            q: `Translate into Indonesian: 'I like reading books every day.' (${i})`,
+            keyAnswer: "Saya suka membaca buku setiap hari."
           });
         }
       }
@@ -888,3 +1101,5 @@
   </script>
 </body>
 </html>
+    
+
